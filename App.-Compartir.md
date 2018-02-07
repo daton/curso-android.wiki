@@ -3,6 +3,9 @@ Esta aplicación va a ser capaz de poder enviar un mensaje a cualquier red socia
 
 ## Primero diseñamos nuestra actividad principal
  En este caso la actividad principal se genera al inicio y siempre se llama **MainActivity**, la pantalla debe quedar como sigue:
+
+***
+
 ![principal](https://github.com/daton/curso-android/blob/master/compartir.png)
 
 ## Agregamos las actividad seleccionar contacto
