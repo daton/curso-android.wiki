@@ -66,11 +66,67 @@ public class Contacto {
 A esta clase le damos el   nombre de EnlazarContacto y copiamos el siguiente código en ella:
 
 ```
- @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+
+import android.os.Build;
+import android.support.annotation.RequiresApi;
+import android.widget.TextView;
+
+/**
+ * Created by campitos on 2/7/18.
+ */
+
+public class EnlazarContacto {
+
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
     public static void bind(Contacto contacto, TextView textView) {
         textView.setText(contacto.getNombre());
         textView.setCompoundDrawablesRelativeWithIntrinsicBounds(contacto.getIcon(), 0, 0, 0);
     }
+}
+
 
 ```
 
+## Generamos la clase para establecer el servicio de selección y envío
+Creamos esta clase usndo el  nombre **ServicioSeleccionarContacto** y agregamos el siguiente código:
+
+
+```
+import android.content.ComponentName;
+import android.content.IntentFilter;
+import android.graphics.drawable.Icon;
+import android.os.Build;
+import android.os.Bundle;
+import android.service.chooser.ChooserTarget;
+import android.service.chooser.ChooserTargetService;
+import android.support.annotation.RequiresApi;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Created by campitos on 2/7/18.
+ */
+
+@RequiresApi(api = Build.VERSION_CODES.M)
+public class ServicioSeleccionarContacto extends ChooserTargetService {
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    @Override
+    public List<ChooserTarget> onGetChooserTargets(ComponentName targetActivityName,
+                                                   IntentFilter matchedFilter) {
+        ComponentName nombreComponente = new ComponentName(getPackageName(),
+                ActividadEnviarMensaje.class.getCanonicalName());
+     
+        ArrayList<ChooserTarget> targets = new ArrayList<>();
+        for (int i = 0; i < Contacto.CONTACTOS.length; ++i) {
+            Contacto contact = Contacto.porId(i);
+            Bundle extras = new Bundle();
+            extras.putInt(Contacto.ID, i);
+            targets.add(new ChooserTarget(contact.getNombre(), Icon.createWithResource(this, contact.getIcon()), 0.5f, nombreComponente, extras));
+        }
+        return targets;
+    }
+}
+
+```
