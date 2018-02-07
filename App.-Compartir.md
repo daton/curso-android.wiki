@@ -62,5 +62,15 @@ public class Contacto {
 
 
 ```
+## Creamos la clase para enlazar el contacto
+A esta clase le damos el   nombre de EnlazarContacto y copiamos el siguiente código en ella:
 
+```
+ @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+    public static void bind(Contacto contacto, TextView textView) {
+        textView.setText(contacto.getNombre());
+        textView.setCompoundDrawablesRelativeWithIntrinsicBounds(contacto.getIcon(), 0, 0, 0);
+    }
+
+```
 
