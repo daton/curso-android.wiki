@@ -45,8 +45,8 @@ public class Contacto {
     private final String mNombre;
 
 
-    public Contacto(String name) {
-        mNombre = name;
+    public Contacto(String nombre) {
+        mNombre = nombre;
     }
 
 
