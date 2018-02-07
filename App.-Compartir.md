@@ -1,7 +1,9 @@
 # Aplicación para compartir un comentario en cualquier red social
 Esta aplicación va a ser capaz de poder enviar un mensaje a cualquier red social, se detectará y abrirá automáticamente cualquier  aplicación de comunicación  instalada en tu celular para poder enviarlo.
 
-## Primero diseñamos nuestra actividad principal, en este caso ma MainActivity, la pantalla debe quedar como sigue:
+## Primero diseñamos nuestra actividad principal
+ En este caso la actividad principal se genera al inicio y siempre se llama **MainActivity**, la pantalla debe quedar como sigue:
+![principal](https://github.com/daton/curso-android/blob/master/compartir.png)
 
 ## Agregamos las actividad seleccionar contacto
 
