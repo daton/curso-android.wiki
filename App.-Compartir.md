@@ -8,6 +8,81 @@ Esta aplicación va a ser capaz de poder enviar un mensaje a cualquier red socia
 
 ![principal](https://github.com/daton/curso-android/blob/master/compartir.png)
 
+## Codigo de la MainActivity
+Queda como sigue:
+```
+
+import android.content.Intent;
+import android.support.v7.app.AppCompatActivity;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.EditText;
+
+public class MainActivity extends AppCompatActivity {
+EditText textoCuerpo;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+
+        textoCuerpo = (EditText) findViewById(R.id.mensaje);
+        findViewById(R.id.compartir).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent sharingIntent = new Intent(android.content.Intent.ACTION_SEND);
+                sharingIntent.setType("text/plain");
+                sharingIntent.putExtra(android.content.Intent.EXTRA_TEXT, textoCuerpo.getText().toString());
+                startActivity(Intent.createChooser(sharingIntent, "Enviando Mensaje"));
+            }
+        });
+    }
+}
+
+```
+
+Ahora agregamos el código de  layout asociado que se llama activity_main
+```
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp"
+    tools:context="compartir.org.unitec.compartir.MainActivity">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Esta aplicación muestra como hacer uso de otras aplicaciones instaladas en tu celular para enviar un mensaje a traves de ellas"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+   <EditText
+       android:layout_width="match_parent"
+       android:hint="Escribe tu mensaje"
+       android:layout_marginTop="40dp"
+       android:id="@+id/mensaje"
+       android:layout_height="wrap_content" />
+    <Button
+        android:layout_width="match_parent"
+        android:id="@+id/compartir"
+        android:layout_marginTop="40dp"
+        android:textColor="@color/colorBlanco"
+        android:layout_gravity="end"
+        android:background="@color/colorAccent"
+        android:text="Enviar mensaje"
+
+        android:layout_height="wrap_content" />
+
+</LinearLayout>
+
+```
+
 ## Agregamos las actividad seleccionar contacto
 
 A esta actividad le vamos a dar el nombre de **ActividadSeleccionarContacto** y a su layout asociado le daremos el nombre de **seleccionar_contacto**
