@@ -12,8 +12,299 @@ Esta aplicación va a ser capaz de poder enviar un mensaje a cualquier red socia
 
 A esta actividad le vamos a dar el nombre de **ActividadSeleccionarContacto** y a su layout asociado le daremos el nombre de **seleccionar_contacto**
 
+Codigo de la ActividadSeleccionarContacto
+```
+import android.content.Intent;
+import android.os.Build;
+import android.support.annotation.RequiresApi;
+import android.support.v7.app.AppCompatActivity;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.BaseAdapter;
+import android.widget.ListAdapter;
+import android.widget.ListView;
+import android.widget.TextView;
+
+public class ActividadSeleccionarContacto extends AppCompatActivity {
+
+
+    public static final String ACTION_SELECT_CONTACT
+            = "compartir.org.unitec.compartir.intent.action.SELECT_CONTACT";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.seleccionar_contacto);
+
+        Intent intent = getIntent();
+        if (!ACTION_SELECT_CONTACT.equals(intent.getAction())) {
+            finish();
+            return;
+        }
+        // Set up the list of contacts
+        ListView list = (ListView) findViewById(R.id.lista);
+        list.setAdapter(mAdapter);
+        list.setOnItemClickListener(mOnItemClickListener);
+    }
+
+
+    private final ListAdapter mAdapter = new BaseAdapter() {
+        @Override
+        public int getCount() {
+            return Contacto.CONTACTOS.length;
+        }
+
+        @Override
+        public Object getItem(int i) {
+            return Contacto.porId(i);
+        }
+
+        @Override
+        public long getItemId(int i) {
+            return i;
+        }
+
+        @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+        @Override
+        public View getView(int i, View view, ViewGroup parent) {
+            if (view == null) {
+                view = LayoutInflater.from(parent.getContext()).inflate(R.layout.contacto, parent,
+                        false);
+            }
+            TextView textView = (TextView) view;
+            Contacto contacto = (Contacto) getItem(i);
+            EnlazarContacto.bind(contacto, textView);
+            return textView;
+        }
+    };
+
+    private final AdapterView.OnItemClickListener mOnItemClickListener
+            = new AdapterView.OnItemClickListener() {
+        @Override
+        public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
+            Intent data = new Intent();
+            data.putExtra(Contacto.ID, i);
+            setResult(RESULT_OK, data);
+            finish();
+        }
+    };
+}
+
+```
+
+El Layout asociado seleccionar_contacto
+```
+<?xml version="1.0" encoding="utf-8"?>
+<ListView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lista"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_marginTop="16dp"
+    android:clipToPadding="false"
+    android:divider="@null"
+    android:paddingBottom="4dp"
+    android:paddingTop="4dp" />
+
+```
+
 ##  Agregamos la actividad enviar mensaje
 A esta actividad le vamos a dar el nombre de  ActividadEnviarMensaje y a su layout asociado le llamaremos enviar_mensaje
+
+El codigo de la ActividadEnviarMensaje
+
+```
+
+import android.content.Intent;
+import android.os.Build;
+import android.support.annotation.RequiresApi;
+import android.support.v7.app.AppCompatActivity;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+public class ActividadEnviarMensaje extends AppCompatActivity {
+
+    /**
+     * The text to share.
+     */
+    private String mCuerpo;
+
+    /**
+     * The ID of the contact to share the text with.
+     */
+    private int miId;
+
+    // View references.
+    private TextView textoNombreContacto;
+    private TextView textoCuerpoMensaje;
+
+    private static final int PETICION_ID_CONTACTO = 1;
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.enviar_mensaje);
+
+
+        setTitle("Enviando mensaje");
+        // View references.
+        textoNombreContacto= (TextView) findViewById(R.id.nombre_contacto);
+        textoCuerpoMensaje = (TextView) findViewById(R.id.cuerpo_mensaje);
+        // Resolve the share Intent.
+        boolean resolved = resolverIntent(getIntent());
+        if (!resolved) {
+            finish();
+            return;
+        }
+
+        // Bind event handlers.
+        findViewById(R.id.enviar).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                enviar();
+            }
+        });
+        // Set up the UI.
+        prepararUi();
+        // The contact ID will not be passed on when the user clicks on the app icon rather than any
+        // of the Direct Share icons. In this case, we show another dialog for selecting a contact.
+        if (miId == Contacto.INVALID_ID) {
+            seleccionarContacto();
+        }
+    }
+
+
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        switch (requestCode) {
+            case PETICION_ID_CONTACTO:
+                if (resultCode == RESULT_OK) {
+                    miId = data.getIntExtra(Contacto.ID, Contacto.INVALID_ID);
+                }
+                // Give up sharing the send_message if the user didn't choose a contact.
+                if (miId == Contacto.INVALID_ID) {
+                    finish();
+                    return;
+                }
+                prepararUi();
+                break;
+            default:
+                super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+
+    private boolean resolverIntent(Intent intent) {
+        if (Intent.ACTION_SEND.equals(intent.getAction()) &&
+                "text/plain".equals(intent.getType())) {
+            mCuerpo = intent.getStringExtra(Intent.EXTRA_TEXT);
+            miId = intent.getIntExtra(Contacto.ID, Contacto.INVALID_ID);
+            return true;
+        }
+        return false;
+    }
+
+
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+    private void prepararUi() {
+        if (miId != Contacto.INVALID_ID) {
+            Contacto contact = Contacto.porId(miId);
+            EnlazarContacto.bind(contact, textoNombreContacto);
+        }
+        textoCuerpoMensaje.setText(mCuerpo);
+    }
+
+
+    private void seleccionarContacto() {
+        Intent intent = new Intent(this, ActividadSeleccionarContacto.class);
+        intent.setAction(ActividadSeleccionarContacto.ACTION_SELECT_CONTACT);
+        startActivityForResult(intent, PETICION_ID_CONTACTO);
+    }
+
+    private void enviar() {
+        Toast.makeText(this,
+                "Mensaje enviado"+ mCuerpo+ " "+ Contacto.porId(miId).getNombre(),
+                Toast.LENGTH_SHORT).show();
+        finish();
+    }
+}
+
+```
+El layout asociado enviar_mensajequeda:
+
+```
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:text="Para"
+            />
+
+        <TextView
+            android:id="@+id/nombre_contacto"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+
+            android:layout_weight="1"
+            android:drawablePadding="16dp"
+            android:gravity="center_vertical"
+
+            tools:drawableStart="@mipmap/logo_avatar"
+            tools:text="Taro" />
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:text="Cuerpo"
+ />
+
+    <TextView
+        android:id="@+id/cuerpo_mensaje"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+
+        android:gravity="top"
+        android:hint="Aqui va el cuerpo"
+        android:padding="8dp"
+
+        tools:text="Hello, world!" />
+
+    <Button
+        android:id="@+id/enviar"
+
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+
+        android:text="Enviar" />
+
+</LinearLayout>
+
+```
+
+
 
 ## Agregamos la imagen de un avatar de contacto
 El archivo se agrega en la carpeta mipmap
@@ -136,4 +427,16 @@ public class ServicioSeleccionarContacto extends ChooserTargetService {
     }
 }
 
+```
+
+Despues registramos este servicio antes del cierre de la application en el manifest
+```
+ <service
+            android:name=".ServicioSeleccionarContacto"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_CHOOSER_TARGET_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.chooser.ChooserTargetService" />
+            </intent-filter>
+        </service>
 ```
